@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة البراء للحوم</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; margin: 0; padding: 10px; color: #333; }
+        
+        /* Logo Styling */
+        .header-logo {
+            text-align: center;
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .header-logo h1 { margin: 0; font-size: 24px; letter-spacing: 1px; }
+        .header-logo p { margin: 5px 0 0 0; font-size: 14px; color: #bdc3c7; }
+        
+        .nav { display: flex; justify-content: space-around; background: #fff; padding: 10px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .nav button { background: none; border: none; color: #2c3e50; font-size: 14px; font-weight: bold; cursor: pointer; padding: 5px 10px; }
+        .nav button.active { color: #27ae60; border-bottom: 2px solid #27ae60; }
+        
+        .section { display: none; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .section.active { display: block; }
+        
+        input, select { width: 100%; padding: 12px; margin: 8px 0 16px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button.action-btn { background: #27ae60; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        button.action-btn:hover { background: #219653; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        table, th, td { border: 1px solid #eee; padding: 10px; text-align: center; }
+        th { background: #f8f9fa; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <div class="header-logo">
+        <h1>البراء للحوم</h1>
+        <p>المجمدات والمصنعات الطازجة</p>
+    </div>
+
+    <div class="nav">
+        <button onclick="showTab('store')" class="active" id="btn-store">المخزن</button>
+        <button onclick="showTab('sales')" id="btn-sales">المبيعات</button>
+        <button onclick="showTab('purchases')" id="btn-purchases">المشتريات</button>
+        <button onclick="showTab('customers')" id="btn-customers">العملاء</button>
+    </div>
+
+    <!-- ... (rest of the sections remain the same) ... -->
+    <div id="store" class="section active">
+        <h3>إضافة منتج للمخزن</h3>
+        <input type="text" id="productName" placeholder="اسم المنتج (مثال: بانيه دجاج)">
+        <input type="number" id="productPrice" placeholder="سعر البيع">
+        <input type="number" id="productQty" placeholder="الكمية الأولية">
+        <button class="action-btn" onclick="addProduct()">حفظ المنتج</button>
+        <h3>قائمة المخزن</h3>
+        <table id="storeTable"></table>
+    </div>
+
+    <div id="sales" class="section" style="display:none;">
+        <h3>تسجيل عملية بيع</h3>
+        <input type="text" id="saleCustomer" placeholder="اسم العميل">
+        <select id="saleProduct"></select>
+        <input type="number" id="saleQty" placeholder="الكمية المباعة">
+        <input type="number" id="salePaid" placeholder="المبلغ المدفوع">
+        <button class="action-btn" onclick="addSale()">إتمام البيع</button>
+        <h3>سجل المبيعات</h3>
+        <table id="salesTable"></table>
+    </div>
+
+    <div id="purchases" class="section" style="display:none;">
+        <h3>تسجيل شراء بضاعة</h3>
+        <input type="text" id="suppName" placeholder="اسم المورد">
+        <input type="text" id="suppProduct" placeholder="اسم المنتج">
+        <input type="number" id="suppQty" placeholder="الكمية المشتراة">
+        <input type="number" id="suppCost" placeholder="التكلفة الإجمالية">
+        <button class="action-btn" onclick="addPurchase()">تسجيل الشراء</button>
+    </div>
+
+    <div id="customers" class="section" style="display:none;">
+        <h3>حسابات العملاء والديون</h3>
+        <table id="customerTable"></table>
+    </div>
+
+    <script>
+        // Data logic remains the same
+        let store = JSON.parse(localStorage.getItem('store')) || [];
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        function showTab(tabId) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            document.getElementById('btn-' + tabId).classList.add('active');
+            renderTables();
+        }
+        function addProduct() {
+            let name = document.getElementById('productName').value;
+            let price = parseFloat(document.getElementById('productPrice').value);
+            let qty = parseInt(document.getElementById('productQty').value);
+            if(!name || isNaN(price) || isNaN(qty)) return alert('املأ كل الحقول');
+            store.push({name, price, qty});
+            localStorage.setItem('store', JSON.stringify(store));
+            renderTables();
+            alert('تم الحفظ');
+        }
+        function addSale() {
+            let customer = document.getElementById('saleCustomer').value;
+            let productName = document.getElementById('saleProduct').value;
+            let qty = parseInt(document.getElementById('saleQty').value);
+            let paid = parseFloat(document.getElementById('salePaid').value) || 0;
+            let product = store.find(p => p.name === productName);
+            if(!product || product.qty < qty) return alert('الكمية غير متاحة');
+            let total = qty * product.price;
+            let remaining = total - paid;
+            product.qty -= qty;
+            sales.push({customer, productName, qty, total, remaining});
+            localStorage.setItem('store', JSON.stringify(store));
+            localStorage.setItem('sales', JSON.stringify(sales));
+            renderTables();
+            alert('تم البيع');
+        }
+        function addPurchase() {
+            let name = document.getElementById('suppName').value;
+            let prod = document.getElementById('suppProduct').value;
+            let qty = parseInt(document.getElementById('suppQty').value);
+            let product = store.find(p => p.name === prod);
+            if(product) product.qty += qty;
+            else store.push({name: prod, price: 0, qty: qty});
+            localStorage.setItem('store', JSON.stringify(store));
+            renderTables();
+            alert('تم الشراء');
+        }
+        function renderTables() {
+            let sTable = document.getElementById('storeTable');
+            sTable.innerHTML = '<tr><th>المنتج</th><th>السعر</th><th>الكمية</th></tr>';
+            store.forEach(i => sTable.innerHTML += `<tr><td>${i.name}</td><td>${i.price}</td><td>${i.qty}</td></tr>`);
+            
+            let saTable = document.getElementById('salesTable');
+            saTable.innerHTML = '<tr><th>العميل</th><th>المنتج</th><th>الكمية</th><th>الباقي</th></tr>';
+            sales.forEach(s => saTable.innerHTML += `<tr><td>${s.customer}</td><td>${s.productName}</td><td>${s.qty}</td><td>${s.remaining}</td></tr>`);
+        }
+        renderTables();
+    </script>
+</body>
+</html>
